@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release check diffs against the commit npm last published
 
       - uses: actions/setup-node@v4
         with:
@@ -44,12 +46,9 @@ jobs:
             Pause this workflow if a new model needs a `patch.json` reasoning map first.
           labels: model-sync
 
-      # Merges only the catalog PR just opened, then starts Publish. A merge made
-      # with GITHUB_TOKEN fires no pull_request event, so Publish's PR trigger
-      # never runs for bot PRs; workflow_dispatch is the one event GITHUB_TOKEN
-      # may start. Publish checks out main, so dispatch only after the merge is
-      # confirmed — never while it is still pending.
-      - name: Merge catalog PR and publish
+      # Merges only the catalog PR just opened and waits until GitHub reports
+      # it MERGED. Publishing is the next step's job.
+      - name: Merge catalog PR
         if: steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,4 +66,29 @@ jobs:
             echo "::error::PR #$PR did not merge (state $state); not publishing"
             exit 1
           fi
-          gh workflow run publish.yml --ref "${{ github.event.repository.default_branch }}" -f bump=patch
+
+      # A merge made with GITHUB_TOKEN fires no pull_request event, so Publish's
+      # PR trigger never runs for bot PRs; workflow_dispatch is the one event
+      # GITHUB_TOKEN may start. This runs on every sync, not only after a merge:
+      # it compares the catalog on main with the commit npm last published
+      # (gitHead), so a merge whose dispatch failed is released on the next run.
+      - name: Publish if npm lags the catalog on main
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin "$MAIN"
+          published="$(npm view pi-singularity-provider gitHead)"
+          if git diff --quiet "$published" FETCH_HEAD -- models.json deprecated-models.json; then
+            echo "npm is current with the catalog on $MAIN ($published)"
+            exit 0
+          fi
+          active="$(gh run list --workflow publish.yml --json status --jq '[.[] | select(.status != "completed")] | length')"
+          if [ "$active" != "0" ]; then
+            echo "Publish is already queued or running; not dispatching another"
+            exit 0
+          fi
+          echo "Catalog on $MAIN differs from npm's $published; dispatching Publish"
+          gh workflow run publish.yml --ref "$MAIN" -f bump=patch

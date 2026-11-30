@@ -55,7 +55,7 @@ Note: `patch.json` carries the **reasoning entries for all reasoning-capable non
 ### Cut a release (publish to npm)
 CI publishes via **npm trusted publishing (OIDC)** — `.github/workflows/publish.yml`. No `NPM_TOKEN` secret.
 
-- Sync Models merges its own `model-sync` PR, confirms it is `MERGED`, then dispatches Publish (patch bump if `package.json` is already on npm, then `npm publish`). It dispatches because a GITHUB_TOKEN merge fires no `pull_request` event, so Publish's PR trigger only runs for model-sync PRs a person merges. Other PRs stay manual.
+- Sync Models merges its own `model-sync` PR, confirms it is `MERGED`, then dispatches Publish (patch bump if `package.json` is already on npm, then `npm publish`). It dispatches because a GITHUB_TOKEN merge fires no `pull_request` event, so Publish's PR trigger only runs for model-sync PRs a person merges. Every sync also dispatches Publish when `models.json`/`deprecated-models.json` on main differ from npm's published `gitHead`, so a failed dispatch or release is retried on the next run. Other PRs stay manual.
 - **Actions → Publish → Run workflow** for code/docs releases (`patch` / `minor` / `major` / `skip`).
 
 One-time npmjs.com setup (package → Settings → Trusted Publisher): GitHub Actions, user `thelaggingway` (the repo moved from `WyrdWerk`; OIDC claims use the current owner, and `package.json` `repository.url` must match it), repo `pi-singularity-provider`, workflow filename `publish.yml`. New publishers default to stage-only — also allow **`npm publish`**. Direct-publish granular tokens (bypass-2FA) are being removed in January 2027; do not add one unless OIDC is unavailable.
