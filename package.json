@@ -33,7 +33,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/WyrdWerk/pi-singularity-provider.git"
+    "url": "https://github.com/thelaggingway/pi-singularity-provider.git"
   },
   "files": [
     "index.ts",
