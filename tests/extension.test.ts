@@ -309,29 +309,34 @@ describe("provider registration (stale-while-revalidate)", () => {
       supportsStore: false,
     });
 
-    // patch.json enables reasoning experimentally for every non-GPT model:
-    // "off" is deliberately absent from the map, so thinking-off requests send
-    // no reasoning_effort at all; low/medium/high map to the same-named effort.
+    // patch.json enables reasoning for every non-GPT-5.6 model: "off" is
+    // deliberately absent from the map, so thinking-off requests send no
+    // reasoning_effort at all. Since 2026-11-30 the gateway 400s deepseek-v4-flash
+    // and v4-pro at low/medium, so only high/max are exposed.
     const flash = models.find((m: any) => m.id === "deepseek-v4-flash");
     expect(flash.reasoning).toBe(true);
     expect(flash.thinkingLevelMap).toEqual({
       minimal: null,
-      low: "low",
-      medium: "medium",
+      low: null,
+      medium: null,
       high: "high",
       xhigh: null,
-      max: null,
+      max: "max",
     });
     expect(flash.thinkingLevelMap.off).toBeUndefined();
+    const pro = models.find((m: any) => m.id === "deepseek-v4-pro");
+    expect(pro.thinkingLevelMap).toEqual(flash.thinkingLevelMap);
+
+    const standardMap = { minimal: null, low: "low", medium: "medium", high: "high", xhigh: null, max: null };
     expect(flash.compat.thinkingFormat).toBe("openai");
     expect(flash.compat.supportsReasoningEffort).toBe(true);
     expect(flash.contextWindow).toBe(1000000);
     expect(flash.maxTokens).toBe(384000);
 
-    for (const id of ["deepseek-v4-pro", "deepseek-v3.2", "kimi-k2.6", "kimi-k2.7-code", "deepseek-v4-flash-0731", "glm-5.3"]) {
+    for (const id of ["deepseek-v3.2", "kimi-k2.6", "kimi-k2.7-code", "deepseek-v4-flash-0731", "glm-5.3"]) {
       const patched = models.find((m: any) => m.id === id);
       expect(patched.reasoning).toBe(true);
-      expect(patched.thinkingLevelMap).toEqual(flash.thinkingLevelMap);
+      expect(patched.thinkingLevelMap).toEqual(standardMap);
       expect(patched.thinkingLevelMap.off).toBeUndefined();
       expect(patched.compat.thinkingFormat).toBe("openai");
       expect(patched.compat.supportsReasoningEffort).toBe(true);
@@ -366,13 +371,22 @@ describe("provider registration (stale-while-revalidate)", () => {
     expect(models.find((m: any) => m.id === "claude-opus-5-5").name).toBe("Claude Opus 5.5");
     expect(models.find((m: any) => m.id === "claude-fable-5.1").name).toBe("Claude Fable 5.1");
 
-    // deepseek-v4.1-flash and claude-haiku-5-5 accept reasoning_effort at every
-    // level but never return a thinking channel (probe) — registered non-reasoning.
-    for (const id of ["deepseek-v4.1-flash", "claude-haiku-5-5"]) {
-      const silent = models.find((m: any) => m.id === id);
-      expect(silent.reasoning).toBe(false);
-      expect(silent.thinkingLevelMap).toBeUndefined();
-    }
+    expect(models.find((m: any) => m.id === "deepseek-v4.1-flash-1017").name).toBe("DeepSeek V4.1 Flash 1017");
+
+    // DeepSeek V4.1 thinks only at the levels the gateway accepts (2026-11-30 probe):
+    // the rest 400, so they are hidden and pi clamps to a supported level.
+    expect(models.find((m: any) => m.id === "deepseek-v4.1-flash").thinkingLevelMap).toEqual({
+      minimal: null, low: "low", medium: null, high: "high", xhigh: null, max: "max",
+    });
+    expect(models.find((m: any) => m.id === "deepseek-v4.1-flash-1017").thinkingLevelMap).toEqual({
+      minimal: null, low: null, medium: null, high: "high", xhigh: null, max: "max",
+    });
+
+    // claude-haiku-5-5 accepts reasoning_effort at every level but never
+    // returns a thinking channel (probe) — registered non-reasoning.
+    const silent = models.find((m: any) => m.id === "claude-haiku-5-5");
+    expect(silent.reasoning).toBe(false);
+    expect(silent.thinkingLevelMap).toBeUndefined();
   });
 
   test("revalidates on session_start: live limits/pricing win, curation kept, cache written", async () => {
@@ -404,11 +418,11 @@ describe("provider registration (stale-while-revalidate)", () => {
     expect(flash.reasoning).toBe(true);
     expect(flash.thinkingLevelMap).toEqual({
       minimal: null,
-      low: "low",
-      medium: "medium",
+      low: null,
+      medium: null,
       high: "high",
       xhigh: null,
-      max: null,
+      max: "max",
     });
     expect(flash.thinkingLevelMap.off).toBeUndefined();
     expect(flash.compat.thinkingFormat).toBe("openai");
@@ -426,7 +440,7 @@ describe("provider registration (stale-while-revalidate)", () => {
     // Live payload carries no cached-input price for kimi → embedded one preserved
     expect(kimi.cost.cacheRead).toBeCloseTo(0.128, 10);
     expect(kimi.reasoning).toBe(true);
-    expect(kimi.thinkingLevelMap).toEqual(flash.thinkingLevelMap);
+    expect(kimi.thinkingLevelMap).toEqual({ minimal: null, low: "low", medium: "medium", high: "high", xhigh: null, max: null });
     expect(kimi.thinkingLevelMap.off).toBeUndefined();
     expect(kimi.compat.thinkingFormat).toBe("openai");
     expect(kimi.compat.supportsReasoningEffort).toBe(true);

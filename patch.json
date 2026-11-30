@@ -3,11 +3,11 @@
     "reasoning": true,
     "thinkingLevelMap": {
       "minimal": null,
-      "low": "low",
-      "medium": "medium",
+      "low": null,
+      "medium": null,
       "high": "high",
       "xhigh": null,
-      "max": null
+      "max": "max"
     },
     "compat": {
       "thinkingFormat": "openai",
@@ -18,11 +18,11 @@
     "reasoning": true,
     "thinkingLevelMap": {
       "minimal": null,
-      "low": "low",
-      "medium": "medium",
+      "low": null,
+      "medium": null,
       "high": "high",
       "xhigh": null,
-      "max": null
+      "max": "max"
     },
     "compat": {
       "thinkingFormat": "openai",
@@ -46,7 +46,20 @@
     }
   },
   "deepseek-v4.1-flash": {
-    "name": "DeepSeek V4.1 Flash"
+    "name": "DeepSeek V4.1 Flash",
+    "reasoning": true,
+    "thinkingLevelMap": {
+      "minimal": null,
+      "low": "low",
+      "medium": null,
+      "high": "high",
+      "xhigh": null,
+      "max": "max"
+    },
+    "compat": {
+      "thinkingFormat": "openai",
+      "supportsReasoningEffort": true
+    }
   },
   "deepseek-v3.2": {
     "reasoning": true,
@@ -238,5 +251,21 @@
   },
   "claude-haiku-5-5": {
     "name": "Claude Haiku 5.5"
+  },
+  "deepseek-v4.1-flash-1017": {
+    "name": "DeepSeek V4.1 Flash 1017",
+    "reasoning": true,
+    "thinkingLevelMap": {
+      "minimal": null,
+      "low": null,
+      "medium": null,
+      "high": "high",
+      "xhigh": null,
+      "max": "max"
+    },
+    "compat": {
+      "thinkingFormat": "openai",
+      "supportsReasoningEffort": true
+    }
   }
 }
