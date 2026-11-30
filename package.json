@@ -1,6 +1,6 @@
 {
   "name": "pi-singularity-provider",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "SingularityAPI provider extension for pi - DeepSeek, Kimi, GLM, GPT, and Claude models with live catalog metadata (context, limits, exact pricing) and per-request receipts",
   "type": "module",
   "main": "index.ts",
