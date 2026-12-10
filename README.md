@@ -15,7 +15,7 @@ _Live catalog metadata — context windows, output limits, exact pricing — plu
 
 ## Features
 
-- **Curated catalog** — 21 chat models across the DeepSeek, Kimi, GLM, GPT, and Claude families through one OpenAI-compatible endpoint
+- **Curated catalog** — 22 chat models across the DeepSeek, Kimi, GLM, GPT, and Claude families through one OpenAI-compatible endpoint
 - **Live metadata sync** — models, context windows, max output tokens, and exact per-token pricing refreshed from `GET /v1/models` on session start (stale-while-revalidate; zero-latency startup from embedded snapshot + disk cache)
 - **Reasoning models** — thinking levels for every reasoning-capable model, all gateway-verified: GPT-5.6 family (explicit `reasoning_effort`, tool-safe), DeepSeek/Kimi/GLM at low/medium/high, Kimi K3 / GPT-6 family / Claude Sonnet·Opus·Fable at all five levels — see [Thinking Mode](#thinking-mode)
 - **Receipts** — every response carries an `x-singularity-receipt-id` header; `/singularity-receipt` shows the exact tokens, cost, and latency for any request
@@ -86,10 +86,11 @@ Get your API key at [app.singularityapi.dev](https://app.singularityapi.dev) (AP
 
 | Model | Context | Reasoning | Input | Max Output | Input $/M | Cached $/M | Output $/M |
 |-------|---------|-----------|-------|------------|-----------|------------|-------------|
-| Claude Fable 5.1 | 1M | ❌ | Text | 128K | $10.00 | $0.15 | $50.00 |
-| Claude Haiku 5 5 | 1M | ❌ | Text | 128K | $0.10 | $0.006 | $0.50 |
-| Claude Opus 5 5 | 1M | ❌ | Text | 128K | $3.00 | $0.12 | $16.00 |
-| Claude Sonnet 5 5 | 1M | ❌ | Text | 128K | $2.00 | $0.12 | $10.00 |
+| Claude Fable 5.1 | 1M | ✅ | Text | 128K | $10.00 | $0.25 | $50.00 |
+| Claude Fable 5.2 | 1M | ❌ | Text | 128K | $8.00 | $0.20 | $40.00 |
+| Claude Haiku 5.5 | 1M | ❌ | Text | 128K | $0.10 | $0.01 | $0.50 |
+| Claude Opus 5.5 | 1M | ✅ | Text | 128K | $4.00 | $0.20 | $20.00 |
+| Claude Sonnet 5.5 | 1M | ✅ | Text | 128K | $2.00 | $0.10 | $10.00 |
 | DeepSeek V3.2 | 128K | ✅ | Text | 128K | $0.186 | — | $0.28 |
 | DeepSeek V4 Flash | 1M | ✅ | Text | 384K | $0.081 | $0.007 | $0.162 |
 | DeepSeek V4 Flash 0731 | 1M | ✅ | Text | 384K | $0.20 | $0.007 | $0.50 |
