@@ -159,6 +159,27 @@
     }
   },
   {
+    "id": "deepseek-v4.1-flash-1214",
+    "name": "Deepseek V4.1 Flash 1214",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "cost": {
+      "input": 0.09,
+      "output": 0.36,
+      "cacheRead": 0.0018,
+      "cacheWrite": 0
+    },
+    "contextWindow": 1048576,
+    "maxTokens": 393216,
+    "compat": {
+      "maxTokensField": "max_completion_tokens",
+      "supportsDeveloperRole": false,
+      "supportsStore": false
+    }
+  },
+  {
     "id": "kimi-k3",
     "name": "Kimi K3",
     "reasoning": false,
@@ -285,8 +306,50 @@
     }
   },
   {
+    "id": "claude-opus-5-6",
+    "name": "Claude Opus 5 6",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "cost": {
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
+      "cacheWrite": 0
+    },
+    "contextWindow": 1000000,
+    "maxTokens": 128000,
+    "compat": {
+      "maxTokensField": "max_completion_tokens",
+      "supportsDeveloperRole": false,
+      "supportsStore": false
+    }
+  },
+  {
     "id": "claude-sonnet-5-5",
     "name": "Claude Sonnet 5 5",
+    "reasoning": false,
+    "input": [
+      "text"
+    ],
+    "cost": {
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "cacheWrite": 0
+    },
+    "contextWindow": 1000000,
+    "maxTokens": 128000,
+    "compat": {
+      "maxTokensField": "max_completion_tokens",
+      "supportsDeveloperRole": false,
+      "supportsStore": false
+    }
+  },
+  {
+    "id": "claude-sonnet-5-6",
+    "name": "Claude Sonnet 5 6",
     "reasoning": false,
     "input": [
       "text"
@@ -336,7 +399,7 @@
     "cost": {
       "input": 0.392,
       "output": 0.783,
-      "cacheRead": 0.128,
+      "cacheRead": 0.02,
       "cacheWrite": 0
     },
     "contextWindow": 1000000,
